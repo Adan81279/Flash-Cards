@@ -1,0 +1,162 @@
+[
+  {
+    "id": "w001",
+    "palabra": "apple",
+    "fonetica": "/ˈæp.əl/",
+    "traduccion": "manzana",
+    "nivel_conocimiento": 0,
+    "ultima_practica": null
+  },
+  {
+    "id": "w002",
+    "palabra": "book",
+    "fonetica": "/bʊk/",
+    "traduccion": "libro",
+    "nivel_conocimiento": 0,
+    "ultima_practica": null
+  },
+  {
+    "id": "w003",
+    "palabra": "cat",
+    "fonetica": "/kæt/",
+    "traduccion": "gato",
+    "nivel_conocimiento": 0,
+    "ultima_practica": null
+  },
+  {
+    "id": "w004",
+    "palabra": "dog",
+    "fonetica": "/dɔːɡ/",
+    "traduccion": "perro",
+    "nivel_conocimiento": 0,
+    "ultima_practica": null
+  },
+  {
+    "id": "w005",
+    "palabra": "elephant",
+    "fonetica": "/ˈel.ɪ.fənt/",
+    "traduccion": "elefante",
+    "nivel_conocimiento": 0,
+    "ultima_practica": null
+  },
+  {
+    "id": "w006",
+    "palabra": "flower",
+    "fonetica": "/ˈflaʊ.ər/",
+    "traduccion": "flor",
+    "nivel_conocimiento": 0,
+    "ultima_practica": null
+  },
+  {
+    "id": "w007",
+    "palabra": "green",
+    "fonetica": "/ɡriːn/",
+    "traduccion": "verde",
+    "nivel_conocimiento": 0,
+    "ultima_practica": null
+  },
+  {
+    "id": "w008",
+    "palabra": "house",
+    "fonetica": "/haʊs/",
+    "traduccion": "casa",
+    "nivel_conocimiento": 0,
+    "ultima_practica": null
+  },
+  {
+    "id": "w009",
+    "palabra": "ice",
+    "fonetica": "/aɪs/",
+    "traduccion": "hielo",
+    "nivel_conocimiento": 0,
+    "ultima_practica": null
+  },
+  {
+    "id": "w010",
+    "palabra": "juice",
+    "fonetica": "/dʒuːs/",
+    "traduccion": "jugo",
+    "nivel_conocimiento": 0,
+    "ultima_practica": null
+  },
+  {
+    "id": "w011",
+    "palabra": "key",
+    "fonetica": "/kiː/",
+    "traduccion": "llave",
+    "nivel_conocimiento": 0,
+    "ultima_practica": null
+  },
+  {
+    "id": "w012",
+    "palabra": "lion",
+    "fonetica": "/ˈlaɪ.ən/",
+    "traduccion": "león",
+    "nivel_conocimiento": 0,
+    "ultima_practica": null
+  },
+  {
+    "id": "w013",
+    "palabra": "moon",
+    "fonetica": "/muːn/",
+    "traduccion": "luna",
+    "nivel_conocimiento": 0,
+    "ultima_practica": null
+  },
+  {
+    "id": "w014",
+    "palabra": "night",
+    "fonetica": "/naɪt/",
+    "traduccion": "noche",
+    "nivel_conocimiento": 0,
+    "ultima_practica": null
+  },
+  {
+    "id": "w015",
+    "palabra": "ocean",
+    "fonetica": "/ˈoʊ.ʃən/",
+    "traduccion": "océano",
+    "nivel_conocimiento": 0,
+    "ultima_practica": null
+  },
+  {
+    "id": "w016",
+    "palabra": "pencil",
+    "fonetica": "/ˈpen.səl/",
+    "traduccion": "lápiz",
+    "nivel_conocimiento": 0,
+    "ultima_practica": null
+  },
+  {
+    "id": "w017",
+    "palabra": "queen",
+    "fonetica": "/kwiːn/",
+    "traduccion": "reina",
+    "nivel_conocimiento": 0,
+    "ultima_practica": null
+  },
+  {
+    "id": "w018",
+    "palabra": "river",
+    "fonetica": "/ˈrɪv.ər/",
+    "traduccion": "río",
+    "nivel_conocimiento": 0,
+    "ultima_practica": null
+  },
+  {
+    "id": "w019",
+    "palabra": "sun",
+    "fonetica": "/sʌn/",
+    "traduccion": "sol",
+    "nivel_conocimiento": 0,
+    "ultima_practica": null
+  },
+  {
+    "id": "w020",
+    "palabra": "tree",
+    "fonetica": "/triː/",
+    "traduccion": "árbol",
+    "nivel_conocimiento": 0,
+    "ultima_practica": null
+  }
+]
