@@ -1,21 +1,15 @@
-/**
- * Toast.js — Notificación breve tipo "toast" para wearables
- *
- * Propósito:
- *   Mostrar mensajes de error o confirmación de forma temporal (3 segundos)
- *   sin interrumpir el flujo de la app. Diseñado para pantallas pequeñas:
- *   texto grande, fondo semitransparente, y auto-dismiss.
- *
- * Uso:
- *   <Toast visible={true} message="¡Meta cumplida!" type="success" />
- *   <Toast visible={true} message="Error al guardar" type="error" />
- */
-
 import React, { useEffect, useRef } from 'react';
-import { Animated, Text, StyleSheet } from 'react-native';
+import { Animated, Text, StyleSheet, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { COLORS, FONTS, SIZES } from '../constants/theme';
 
 const DURATION = 3000;
+
+const ICON_MAP = {
+  success: 'checkmark-circle',
+  error: 'alert-circle',
+  info: 'information-circle',
+};
 
 export default function Toast({ visible, message, type = 'info', onHide }) {
   const opacity = useRef(new Animated.Value(0)).current;
@@ -51,6 +45,7 @@ export default function Toast({ visible, message, type = 'info', onHide }) {
 
   return (
     <Animated.View style={[styles.container, { opacity, backgroundColor: bgColor }]}>
+      <Ionicons name={ICON_MAP[type]} size={20} color={COLORS.textPrimary} style={styles.icon} />
       <Text style={styles.text}>{message}</Text>
     </Animated.View>
   );
@@ -59,19 +54,24 @@ export default function Toast({ visible, message, type = 'info', onHide }) {
 const styles = StyleSheet.create({
   container: {
     position: 'absolute',
-    bottom: 40,
+    bottom: 80,
     left: SIZES.screenPadding,
     right: SIZES.screenPadding,
     paddingVertical: 12,
     paddingHorizontal: 20,
     borderRadius: SIZES.buttonRadius,
+    flexDirection: 'row',
     alignItems: 'center',
     zIndex: 999,
+  },
+  icon: {
+    marginRight: 8,
   },
   text: {
     color: COLORS.textPrimary,
     fontSize: FONTS.body,
     fontWeight: '600',
     textAlign: 'center',
+    flex: 1,
   },
 });

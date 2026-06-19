@@ -1,24 +1,6 @@
-/**
- * ErrorBoundary.js — Límite de errores (Error Boundary)
- *
- * Propósito:
- *   Capturar errores no controlados en el árbol de componentes de React
- *   y mostrar una pantalla de recuperación simple en lugar de un crash
- *   silencioso. Esto cumple con el requisito de "Manejo de Errores".
- *
- * Funcionamiento:
- *   - componentDidCatch captura el error y lo registra.
- *   - getDerivedStateFromError actualiza el estado para mostrar la UI alternativa.
- *   - El botón "Reintentar" reinicia el estado y permite recuperar la app.
- *
- * Uso:
- *   <ErrorBoundary>
- *     <App />
- *   </ErrorBoundary>
- */
-
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { COLORS, FONTS, SIZES } from '../constants/theme';
 
 export default class ErrorBoundary extends React.Component {
@@ -43,11 +25,13 @@ export default class ErrorBoundary extends React.Component {
     if (this.state.hasError) {
       return (
         <View style={styles.container}>
+          <Ionicons name="bug-sharp" size={48} color={COLORS.danger} style={styles.icon} />
           <Text style={styles.title}>¡Ups!</Text>
           <Text style={styles.message}>
             Algo salió mal. Toca "Reintentar" para volver a empezar.
           </Text>
           <TouchableOpacity style={styles.button} onPress={this.handleRetry} activeOpacity={0.7}>
+            <Ionicons name="refresh" size={20} color={COLORS.textPrimary} style={styles.btnIcon} />
             <Text style={styles.buttonText}>Reintentar</Text>
           </TouchableOpacity>
         </View>
@@ -65,6 +49,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: SIZES.screenPadding,
   },
+  icon: {
+    marginBottom: 16,
+  },
   title: {
     color: COLORS.textPrimary,
     fontSize: FONTS.title,
@@ -76,12 +63,18 @@ const styles = StyleSheet.create({
     fontSize: FONTS.body,
     textAlign: 'center',
     marginBottom: 24,
+    lineHeight: 22,
   },
   button: {
     backgroundColor: COLORS.accent,
     paddingVertical: 14,
     paddingHorizontal: 32,
     borderRadius: SIZES.buttonRadius,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  btnIcon: {
+    marginRight: 8,
   },
   buttonText: {
     color: COLORS.textPrimary,

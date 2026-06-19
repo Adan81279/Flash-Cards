@@ -1,91 +1,87 @@
-/**
- * storageService.js — Capa de abstracción sobre expo-secure-store
- *
- * Propósito:
- *   Aislar toda la lógica de persistencia local en un solo lugar.
- *   Usa expo-secure-store (nativo de Expo, sin dependencias externas)
- *   en lugar de AsyncStorage para garantizar compatibilidad total con
- *   Expo Go, dev builds y producción.
- *
- * Flujo:
- *   1. Al inicializar, se importa el JSON semilla (vocabulary.json).
- *   2. Se intenta cargar desde SecureStore; si no existe, se escribe la semilla.
- *   3. Todas las operaciones devuelven promesas y manejan errores internamente.
- */
-
 import * as SecureStore from 'expo-secure-store';
-import VOCABULARY_SEED from '../data/vocabulary.json';
+import * as FileSystem from 'expo-file-system/legacy';
 
+const DATA_DIR = FileSystem.documentDirectory + 'lingowatch/';
 const KEYS = {
-  VOCABULARY: 'LingoWatch_vocabulary',
   STREAK: 'LingoWatch_streak',
   DAILY_PROGRESS: 'LingoWatch_dailyProgress',
+  PROFILE: 'LingoWatch_profile',
 };
+
+const LARGE_KEYS = {
+  DECKS: 'decks',
+  HISTORY: 'history',
+};
+
+async function ensureDir() {
+  const info = await FileSystem.getInfoAsync(DATA_DIR);
+  if (!info.exists) {
+    await FileSystem.makeDirectoryAsync(DATA_DIR, { intermediates: true });
+  }
+}
+
+async function writeLarge(key, data) {
+  await ensureDir();
+  const path = DATA_DIR + key + '.json';
+  await FileSystem.writeAsStringAsync(path, JSON.stringify(data));
+}
+
+async function readLarge(key, fallback) {
+  await ensureDir();
+  const path = DATA_DIR + key + '.json';
+  try {
+    const content = await FileSystem.readAsStringAsync(path);
+    return JSON.parse(content);
+  } catch {
+    return fallback;
+  }
+}
 
 function todayKey() {
   return new Date().toISOString().split('T')[0];
 }
 
-/**
- * Obtiene el listado completo de vocabulario desde SecureStore.
- * Si no hay datos guardados, siembra el JSON inicial y lo retorna.
- *
- * @returns {Promise<Array>} Lista de palabras
- */
-export async function getVocabulary() {
-  try {
-    const raw = await SecureStore.getItemAsync(KEYS.VOCABULARY);
-    if (raw !== null) {
-      return JSON.parse(raw);
-    }
-    await SecureStore.setItemAsync(KEYS.VOCABULARY, JSON.stringify(VOCABULARY_SEED));
-    return VOCABULARY_SEED;
-  } catch (error) {
-    console.warn('[storageService] Error al leer vocabulario:', error);
-    return VOCABULARY_SEED;
-  }
+export async function getDecks() {
+  return readLarge(LARGE_KEYS.DECKS, []);
 }
 
-/**
- * Guarda el listado de vocabulario en SecureStore.
- *
- * @param {Array} data - Lista actualizada de palabras
- */
-export async function saveVocabulary(data) {
-  try {
-    await SecureStore.setItemAsync(KEYS.VOCABULARY, JSON.stringify(data));
-  } catch (error) {
-    console.warn('[storageService] Error al guardar vocabulario:', error);
-    throw new Error('No se pudo guardar el progreso. Reintenta.');
-  }
+export async function saveDecks(data) {
+  await writeLarge(LARGE_KEYS.DECKS, data);
 }
 
-/**
- * Obtiene la racha actual (streak).
- * Estructura: { currentStreak: number, lastActiveDate: string|null }
- *
- * @returns {Promise<Object>}
- */
+export async function getHistory() {
+  return readLarge(LARGE_KEYS.HISTORY, []);
+}
+
+export async function addSessionToHistory(session) {
+  const history = await getHistory();
+  history.unshift({
+    id: Date.now().toString(),
+    date: new Date().toISOString(),
+    deckId: session.deckId || 'unknown',
+    deckName: session.deckName || 'General',
+    wordsReviewed: session.wordsReviewed,
+    correct: session.correct || 0,
+    incorrect: session.incorrect || 0,
+    goalReached: session.goalReached || false,
+  });
+  const trimmed = history.slice(0, 500);
+  await writeLarge(LARGE_KEYS.HISTORY, trimmed);
+  return trimmed;
+}
+
 export async function getStreak() {
   try {
     const raw = await SecureStore.getItemAsync(KEYS.STREAK);
-    if (raw !== null) {
-      return JSON.parse(raw);
-    }
+    if (raw !== null) return JSON.parse(raw);
     const defaultStreak = { currentStreak: 0, lastActiveDate: null };
     await SecureStore.setItemAsync(KEYS.STREAK, JSON.stringify(defaultStreak));
     return defaultStreak;
-  } catch (error) {
-    console.warn('[storageService] Error al leer racha:', error);
+  } catch {
     return { currentStreak: 0, lastActiveDate: null };
   }
 }
 
-/**
- * Guarda la racha actualizada.
- *
- * @param {Object} data - { currentStreak, lastActiveDate }
- */
 export async function saveStreak(data) {
   try {
     await SecureStore.setItemAsync(KEYS.STREAK, JSON.stringify(data));
@@ -94,35 +90,21 @@ export async function saveStreak(data) {
   }
 }
 
-/**
- * Obtiene el progreso del día de hoy.
- * Estructura: { date: string, wordsReviewed: number }
- *
- * @returns {Promise<Object>}
- */
 export async function getDailyProgress() {
   try {
     const raw = await SecureStore.getItemAsync(KEYS.DAILY_PROGRESS);
     if (raw !== null) {
       const parsed = JSON.parse(raw);
-      if (parsed.date === todayKey()) {
-        return parsed;
-      }
+      if (parsed.date === todayKey()) return parsed;
     }
     const defaultProgress = { date: todayKey(), wordsReviewed: 0 };
     await SecureStore.setItemAsync(KEYS.DAILY_PROGRESS, JSON.stringify(defaultProgress));
     return defaultProgress;
-  } catch (error) {
-    console.warn('[storageService] Error al leer progreso diario:', error);
+  } catch {
     return { date: todayKey(), wordsReviewed: 0 };
   }
 }
 
-/**
- * Incrementa el contador de palabras revisadas hoy en 1.
- *
- * @returns {Promise<Object>} Progreso actualizado
- */
 export async function incrementDailyProgress() {
   try {
     const progress = await getDailyProgress();
@@ -135,9 +117,6 @@ export async function incrementDailyProgress() {
   }
 }
 
-/**
- * Reinicia el progreso diario (útil para testing o nuevo día).
- */
 export async function resetDailyProgress() {
   try {
     const fresh = { date: todayKey(), wordsReviewed: 0 };
@@ -145,5 +124,26 @@ export async function resetDailyProgress() {
     return fresh;
   } catch (error) {
     console.warn('[storageService] Error al reiniciar progreso:', error);
+  }
+}
+
+export async function getProfile() {
+  try {
+    const raw = await SecureStore.getItemAsync(KEYS.PROFILE);
+    if (raw !== null) return JSON.parse(raw);
+    const defaultProfile = { name: 'Estudiante', createdAt: new Date().toISOString() };
+    await SecureStore.setItemAsync(KEYS.PROFILE, JSON.stringify(defaultProfile));
+    return defaultProfile;
+  } catch {
+    return { name: 'Estudiante', createdAt: new Date().toISOString() };
+  }
+}
+
+export async function saveProfile(data) {
+  try {
+    await SecureStore.setItemAsync(KEYS.PROFILE, JSON.stringify(data));
+  } catch (error) {
+    console.warn('[storageService] Error al guardar perfil:', error);
+    throw new Error('No se pudo guardar el perfil.');
   }
 }

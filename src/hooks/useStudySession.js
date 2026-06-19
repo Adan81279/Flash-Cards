@@ -1,16 +1,3 @@
-/**
- * useStudySession.js — Hook para manejar la sesión de estudio activa
- *
- * Propósito:
- *   Controlar el flujo de una sesión de flashcards: qué palabra se muestra,
- *   si la respuesta está revelada, cuándo pasar a la siguiente, y detectar
- *   si ya se completó la meta diaria.
- *
- * Uso:
- *   const session = useStudySession(vocabulary, onWordReviewed);
- *   session.currentWord, session.revealed, session.handleReveal(), etc.
- */
-
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { getDueWords } from '../services/ankiService';
 import { DAILY_GOAL } from '../constants/theme';
@@ -21,6 +8,8 @@ export default function useStudySession(vocabulary, onWordReviewed) {
   const [revealed, setRevealed] = useState(false);
   const [goalReached, setGoalReached] = useState(false);
   const [wordsReviewed, setWordsReviewed] = useState(0);
+  const [correctCount, setCorrectCount] = useState(0);
+  const [incorrectCount, setIncorrectCount] = useState(0);
 
   useEffect(() => {
     const due = getDueWords(vocabulary);
@@ -29,6 +18,8 @@ export default function useStudySession(vocabulary, onWordReviewed) {
     setRevealed(false);
     setGoalReached(false);
     setWordsReviewed(0);
+    setCorrectCount(0);
+    setIncorrectCount(0);
   }, [vocabulary]);
 
   const currentWord = useMemo(() => {
@@ -49,6 +40,11 @@ export default function useStudySession(vocabulary, onWordReviewed) {
       await onWordReviewed(currentWord.id, result);
       const newCount = wordsReviewed + 1;
       setWordsReviewed(newCount);
+      if (result === 'sabia') {
+        setCorrectCount((prev) => prev + 1);
+      } else {
+        setIncorrectCount((prev) => prev + 1);
+      }
       if (newCount >= DAILY_GOAL) {
         setGoalReached(true);
       }
@@ -68,6 +64,8 @@ export default function useStudySession(vocabulary, onWordReviewed) {
     goalReached,
     remainingCount,
     wordsReviewed,
+    correctCount,
+    incorrectCount,
     totalDue: queue.length,
     handleReveal,
     handleAnswer,
