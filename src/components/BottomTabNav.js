@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, TouchableOpacity, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { IS_WEARABLE } from '../utils/screen';
 import { COLORS, SIZES } from '../constants/theme';
 
 const TABS = [
@@ -10,10 +11,19 @@ const TABS = [
   { key: 'profile', icon: 'person-outline', iconActive: 'person', label: 'Perfil' },
 ];
 
+const WEARABLE_TABS = [
+  { key: 'deck-list', icon: 'albums', iconActive: 'albums', label: '' },
+  { key: 'statistics', icon: 'stats-chart', iconActive: 'stats-chart', label: '' },
+  { key: 'history', icon: 'time', iconActive: 'time', label: '' },
+  { key: 'profile', icon: 'person', iconActive: 'person', label: '' },
+];
+
 export default function BottomTabNav({ activeScreen, onNavigate }) {
+  const tabs = IS_WEARABLE ? WEARABLE_TABS : TABS;
+
   return (
     <View style={styles.container}>
-      {TABS.map((tab) => {
+      {tabs.map((tab) => {
         const isActive = activeScreen === tab.key;
         return (
           <TouchableOpacity
@@ -24,17 +34,19 @@ export default function BottomTabNav({ activeScreen, onNavigate }) {
           >
             <Ionicons
               name={isActive ? tab.iconActive : tab.icon}
-              size={SIZES.iconSize}
+              size={IS_WEARABLE ? 22 : SIZES.iconSize}
               color={isActive ? COLORS.tabActive : COLORS.tabInactive}
             />
-            <Text
-              style={[
-                styles.label,
-                { color: isActive ? COLORS.tabActive : COLORS.tabInactive },
-              ]}
-            >
-              {tab.label}
-            </Text>
+            {!IS_WEARABLE && (
+              <Text
+                style={[
+                  styles.label,
+                  { color: isActive ? COLORS.tabActive : COLORS.tabInactive },
+                ]}
+              >
+                {tab.label}
+              </Text>
+            )}
           </TouchableOpacity>
         );
       })}
@@ -49,13 +61,13 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: COLORS.border,
     height: SIZES.tabHeight,
-    paddingBottom: 4,
+    paddingBottom: IS_WEARABLE ? 0 : 4,
   },
   tab: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingTop: 6,
+    paddingTop: IS_WEARABLE ? 0 : 6,
   },
   label: {
     fontSize: 10,

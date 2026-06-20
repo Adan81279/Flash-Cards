@@ -3,11 +3,13 @@ import { View, Text, StyleSheet, ScrollView, ActivityIndicator } from 'react-nat
 import { Ionicons } from '@expo/vector-icons';
 import ProgressRing from '../components/ProgressRing';
 import BarChart from '../components/BarChart';
+import WearableLayout from '../components/WearableLayout';
 import useDecks from '../hooks/useDecks';
 import useHistory from '../hooks/useHistory';
 import useStreak from '../hooks/useStreak';
 import { getDailyProgress } from '../services/storageService';
 import { predictDueByDay } from '../services/ankiService';
+import { IS_WEARABLE } from '../utils/screen';
 import { COLORS, FONTS, SIZES, DAILY_GOAL } from '../constants/theme';
 
 function getLast7Days() {
@@ -81,16 +83,61 @@ export default function StatisticsScreen() {
   const accuracy = totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : 0;
   const percentage = Math.min((dailyProgress / DAILY_GOAL) * 100, 100);
 
-  const wordsPerDayData = getWordsPerDayFromHistory(history);
-
   const allWords = decks.flatMap((d) => d.words);
-  const srPredictions = predictDueByDay(allWords, 7);
-
-  const deckBreakdown = getDeckBreakdown(decks, history);
-
   const allMastered = allWords.filter((w) => w.nivel_conocimiento >= 5).length;
   const allTotal = allWords.length;
   const masteryProgress = allTotal > 0 ? Math.round((allMastered / allTotal) * 100) : 0;
+
+  if (IS_WEARABLE) {
+    return (
+      <WearableLayout>
+        <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+          <View style={styles.headerRow}>
+            <Ionicons name="stats-chart" size={20} color={COLORS.accent} />
+            <Text style={styles.title}>Estadísticas</Text>
+          </View>
+
+          <ProgressRing percentage={percentage} size={80} strokeWidth={6} />
+          <Text style={styles.wRingLabel}>{dailyProgress}/{DAILY_GOAL} hoy</Text>
+
+          <View style={styles.wGrid}>
+            <View style={styles.wCard}>
+              <Ionicons name="flame" size={18} color={COLORS.warning} />
+              <Text style={styles.wCardValue}>{streak}</Text>
+              <Text style={styles.wCardLabel}>racha</Text>
+            </View>
+            <View style={styles.wCard}>
+              <Ionicons name="checkmark-done" size={18} color={COLORS.accent} />
+              <Text style={styles.wCardValue}>{totalWordsLearned}</Text>
+              <Text style={styles.wCardLabel}>repasos</Text>
+            </View>
+            <View style={styles.wCard}>
+              <Ionicons name="speedometer" size={18} color={COLORS.purple} />
+              <Text style={styles.wCardValue}>{accuracy}%</Text>
+              <Text style={styles.wCardLabel}>precisión</Text>
+            </View>
+            <View style={styles.wCard}>
+              <Ionicons name="layers" size={18} color={COLORS.info} />
+              <Text style={styles.wCardValue}>{decks.length}</Text>
+              <Text style={styles.wCardLabel}>mazos</Text>
+            </View>
+          </View>
+
+          <View style={styles.wChartBlock}>
+            <ProgressRing percentage={masteryProgress} size={60} strokeWidth={5} />
+            <View style={styles.wMasteryInfo}>
+              <Text style={styles.wMasteryValue}>{allMastered}/{allTotal}</Text>
+              <Text style={styles.wMasteryLabel}>dominadas</Text>
+            </View>
+          </View>
+        </ScrollView>
+      </WearableLayout>
+    );
+  }
+
+  const wordsPerDayData = getWordsPerDayFromHistory(history);
+  const srPredictions = predictDueByDay(allWords, 7);
+  const deckBreakdown = getDeckBreakdown(decks, history);
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
@@ -319,6 +366,62 @@ const styles = StyleSheet.create({
   deckRowMeta: {
     color: COLORS.textSecondary,
     fontSize: FONTS.small,
+    marginTop: 2,
+  },
+  wRingLabel: {
+    color: COLORS.textSecondary,
+    fontSize: FONTS.caption,
+    textAlign: 'center',
+    marginBottom: 12,
+  },
+  wGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+  },
+  wCard: {
+    width: '48%',
+    backgroundColor: COLORS.card,
+    borderRadius: SIZES.cardRadius,
+    padding: 10,
+    alignItems: 'center',
+    marginBottom: 6,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  wCardValue: {
+    color: COLORS.textPrimary,
+    fontSize: FONTS.heading,
+    fontWeight: 'bold',
+    marginTop: 4,
+  },
+  wCardLabel: {
+    color: COLORS.textSecondary,
+    fontSize: FONTS.small,
+    marginTop: 1,
+  },
+  wChartBlock: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.card,
+    borderRadius: SIZES.cardRadius,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  wMasteryInfo: {
+    marginLeft: 14,
+  },
+  wMasteryValue: {
+    color: COLORS.textPrimary,
+    fontSize: FONTS.heading,
+    fontWeight: 'bold',
+  },
+  wMasteryLabel: {
+    color: COLORS.textSecondary,
+    fontSize: FONTS.caption,
     marginTop: 2,
   },
 });

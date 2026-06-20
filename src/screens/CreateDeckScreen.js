@@ -4,6 +4,8 @@ import {
   StyleSheet, ScrollView, Alert, KeyboardAvoidingView, Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import WearableLayout from '../components/WearableLayout';
+import { IS_WEARABLE } from '../utils/screen';
 import { COLORS, FONTS, SIZES } from '../constants/theme';
 
 function WordRow({ index, word, onUpdate, onRemove }) {
@@ -75,57 +77,61 @@ export default function CreateDeckScreen({ onGoBack, onSave }) {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
     >
-      <View style={styles.titleRow}>
-        <Ionicons name="add-circle" size={22} color={COLORS.accent} />
-        <Text style={styles.title}>Nuevo Mazo</Text>
-      </View>
-
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Text style={styles.sectionTitle}>Información del mazo</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Nombre del mazo"
-          placeholderTextColor={COLORS.textSecondary}
-          value={name}
-          onChangeText={setName}
-        />
-        <TextInput
-          style={styles.input}
-          placeholder="Descripción (opcional)"
-          placeholderTextColor={COLORS.textSecondary}
-          value={description}
-          onChangeText={setDescription}
-        />
-
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Palabras</Text>
-          <TouchableOpacity style={styles.addWordBtn} onPress={addWord}>
-            <Ionicons name="add-circle" size={18} color={COLORS.accent} />
-            <Text style={styles.addWordText}>Agregar</Text>
-          </TouchableOpacity>
+      <WearableLayout>
+        <View style={styles.titleRow}>
+          <Ionicons name="add-circle" size={IS_WEARABLE ? 18 : 22} color={COLORS.accent} />
+          <Text style={styles.title}>Nuevo Mazo</Text>
         </View>
 
-        {words.map((word, i) => (
-          <WordRow
-            key={i}
-            index={i}
-            word={word}
-            onUpdate={updateWord}
-            onRemove={removeWord}
+        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          <Text style={styles.sectionTitle}>Información del mazo</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Nombre del mazo"
+            placeholderTextColor={COLORS.textSecondary}
+            value={name}
+            onChangeText={setName}
           />
-        ))}
-      </ScrollView>
+          {!IS_WEARABLE && (
+            <TextInput
+              style={styles.input}
+              placeholder="Descripción (opcional)"
+              placeholderTextColor={COLORS.textSecondary}
+              value={description}
+              onChangeText={setDescription}
+            />
+          )}
 
-      <View style={styles.bottomBar}>
-        <TouchableOpacity style={styles.cancelBtn} onPress={onGoBack} activeOpacity={0.7}>
-          <Ionicons name="close" size={20} color={COLORS.textSecondary} />
-          <Text style={styles.cancelText}>Cancelar</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.saveBtn} onPress={handleSave} activeOpacity={0.7}>
-          <Ionicons name="checkmark" size={20} color={COLORS.textPrimary} />
-          <Text style={styles.saveText}>Crear Mazo</Text>
-        </TouchableOpacity>
-      </View>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Palabras</Text>
+            <TouchableOpacity style={styles.addWordBtn} onPress={addWord}>
+              <Ionicons name="add-circle" size={IS_WEARABLE ? 16 : 18} color={COLORS.accent} />
+              <Text style={styles.addWordText}>Agregar</Text>
+            </TouchableOpacity>
+          </View>
+
+          {words.map((word, i) => (
+            <WordRow
+              key={i}
+              index={i}
+              word={word}
+              onUpdate={updateWord}
+              onRemove={removeWord}
+            />
+          ))}
+        </ScrollView>
+
+        <View style={styles.bottomBar}>
+          <TouchableOpacity style={styles.cancelBtn} onPress={onGoBack} activeOpacity={0.7}>
+            <Ionicons name="close" size={IS_WEARABLE ? 18 : 20} color={COLORS.textSecondary} />
+            <Text style={styles.cancelText}>Cancelar</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.saveBtn} onPress={handleSave} activeOpacity={0.7}>
+            <Ionicons name="checkmark" size={IS_WEARABLE ? 18 : 20} color={COLORS.textPrimary} />
+            <Text style={styles.saveText}>Crear</Text>
+          </TouchableOpacity>
+        </View>
+      </WearableLayout>
     </KeyboardAvoidingView>
   );
 }
@@ -139,14 +145,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: SIZES.screenPadding,
-    paddingTop: 8,
-    paddingBottom: 8,
+    paddingTop: IS_WEARABLE ? 4 : 8,
+    paddingBottom: IS_WEARABLE ? 4 : 8,
   },
   title: {
     color: COLORS.textPrimary,
-    fontSize: FONTS.heading,
+    fontSize: IS_WEARABLE ? FONTS.body : FONTS.heading,
     fontWeight: 'bold',
-    marginLeft: 8,
+    marginLeft: 6,
   },
   content: {
     paddingHorizontal: SIZES.screenPadding,
@@ -154,9 +160,9 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     color: COLORS.textSecondary,
-    fontSize: FONTS.caption,
+    fontSize: FONTS.small,
     fontWeight: '600',
-    marginBottom: 8,
+    marginBottom: 6,
     textTransform: 'uppercase',
     letterSpacing: 1,
   },
@@ -164,30 +170,30 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 16,
-    marginBottom: 8,
+    marginTop: IS_WEARABLE ? 10 : 16,
+    marginBottom: 6,
   },
   input: {
     backgroundColor: COLORS.inputBg,
     borderRadius: SIZES.inputRadius,
     color: COLORS.textPrimary,
-    fontSize: FONTS.body,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    marginBottom: 10,
+    fontSize: IS_WEARABLE ? FONTS.caption : FONTS.body,
+    paddingHorizontal: IS_WEARABLE ? 10 : 14,
+    paddingVertical: IS_WEARABLE ? 8 : 12,
+    marginBottom: IS_WEARABLE ? 6 : 10,
     borderWidth: 1,
     borderColor: COLORS.border,
   },
   wordRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: IS_WEARABLE ? 4 : 8,
   },
   wordIndex: {
     color: COLORS.textSecondary,
-    fontSize: FONTS.caption,
+    fontSize: IS_WEARABLE ? FONTS.small : FONTS.caption,
     fontWeight: '600',
-    width: 24,
+    width: IS_WEARABLE ? 18 : 24,
   },
   wordInputs: {
     flex: 1,
@@ -196,11 +202,12 @@ const styles = StyleSheet.create({
   halfInput: {
     flex: 1,
     marginBottom: 0,
-    marginRight: 6,
-    paddingVertical: 10,
+    marginRight: 4,
+    paddingVertical: IS_WEARABLE ? 6 : 10,
+    fontSize: IS_WEARABLE ? FONTS.small : FONTS.body,
   },
   removeBtn: {
-    padding: 6,
+    padding: IS_WEARABLE ? 4 : 6,
   },
   addWordBtn: {
     flexDirection: 'row',
@@ -208,16 +215,16 @@ const styles = StyleSheet.create({
   },
   addWordText: {
     color: COLORS.accent,
-    fontSize: FONTS.caption,
+    fontSize: FONTS.small,
     fontWeight: '600',
-    marginLeft: 4,
+    marginLeft: 3,
   },
   bottomBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: SIZES.screenPadding,
-    paddingVertical: 12,
+    paddingVertical: IS_WEARABLE ? 8 : 12,
     backgroundColor: COLORS.surface,
     borderTopWidth: 1,
     borderTopColor: COLORS.border,
@@ -225,30 +232,30 @@ const styles = StyleSheet.create({
   cancelBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 20,
+    paddingVertical: IS_WEARABLE ? 8 : 12,
+    paddingHorizontal: IS_WEARABLE ? 12 : 20,
     borderRadius: SIZES.buttonRadius,
     borderWidth: 1,
     borderColor: COLORS.border,
   },
   cancelText: {
     color: COLORS.textSecondary,
-    fontSize: FONTS.body,
+    fontSize: IS_WEARABLE ? FONTS.caption : FONTS.body,
     fontWeight: '600',
-    marginLeft: 6,
+    marginLeft: 4,
   },
   saveBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: COLORS.accent,
-    paddingVertical: 12,
-    paddingHorizontal: 24,
+    paddingVertical: IS_WEARABLE ? 8 : 12,
+    paddingHorizontal: IS_WEARABLE ? 14 : 24,
     borderRadius: SIZES.buttonRadius,
   },
   saveText: {
     color: COLORS.textPrimary,
-    fontSize: FONTS.body,
+    fontSize: IS_WEARABLE ? FONTS.caption : FONTS.body,
     fontWeight: 'bold',
-    marginLeft: 6,
+    marginLeft: 4,
   },
 });

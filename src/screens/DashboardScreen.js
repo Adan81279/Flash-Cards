@@ -1,21 +1,21 @@
 import React, { useState, useCallback } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet,
-  FlatList, Alert, ActivityIndicator,
+  FlatList, Alert, ActivityIndicator, ScrollView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import ProgressRing from '../components/ProgressRing';
 import Toast from '../components/Toast';
-import useDecks from '../hooks/useDecks';
+import WearableLayout from '../components/WearableLayout';
 import useStreak from '../hooks/useStreak';
 import useHistory from '../hooks/useHistory';
 import { getDailyProgress } from '../services/storageService';
 import { importDeck, exportDeck } from '../services/deckService';
+import { IS_WEARABLE } from '../utils/screen';
 import { COLORS, FONTS, SIZES, DAILY_GOAL } from '../constants/theme';
 
 export default function DashboardScreen({ onStartStudy, onStartCreate, decks, loading: decksLoading, removeDeck, onImportDeck }) {
   const { streak, loading: streakLoading, refreshStreak } = useStreak();
-  const { totalWordsLearned, sessionsCompleted } = useHistory();
   const [wordsReviewed, setWordsReviewed] = useState(0);
   const [progressLoading, setProgressLoading] = useState(true);
   const [toast, setToast] = useState({ visible: false, message: '', type: 'info' });
@@ -81,6 +81,25 @@ export default function DashboardScreen({ onStartStudy, onStartCreate, decks, lo
     const mastered = item.words.filter((w) => w.nivel_conocimiento >= 5).length;
     const progress = totalWords > 0 ? Math.round((mastered / totalWords) * 100) : 0;
 
+    if (IS_WEARABLE) {
+      return (
+        <TouchableOpacity
+          style={styles.deckCard}
+          onPress={() => onStartStudy(item.id)}
+          activeOpacity={0.8}
+        >
+          <View style={styles.wDeckInfo}>
+            <View style={styles.wDeckHeader}>
+              <Ionicons name="folder" size={16} color={COLORS.info} />
+              <Text style={styles.wDeckName} numberOfLines={1}>{item.name}</Text>
+            </View>
+            <Text style={styles.wDeckMeta}>{totalWords} pal · {mastered} dom</Text>
+          </View>
+          <ProgressRing percentage={progress} size={36} strokeWidth={4} />
+        </TouchableOpacity>
+      );
+    }
+
     return (
       <TouchableOpacity
         style={styles.deckCard}
@@ -136,70 +155,99 @@ export default function DashboardScreen({ onStartStudy, onStartCreate, decks, lo
   }
 
   return (
-    <View style={styles.container}>
-      <View style={styles.topBar}>
-        <View style={styles.greetingRow}>
-          <Ionicons name="language" size={26} color={COLORS.accent} />
-          <View style={styles.greetingText}>
-            <Text style={styles.title}>LingoWatch</Text>
-            <Text style={styles.subtitle}>Tus mazos de estudio</Text>
+    <WearableLayout>
+      <View style={styles.container}>
+        <View style={styles.topBar}>
+          <View style={styles.greetingRow}>
+            <Ionicons name="language" size={IS_WEARABLE ? 20 : 26} color={COLORS.accent} />
+            <View style={styles.greetingText}>
+              <Text style={styles.title}>LingoWatch</Text>
+              {!IS_WEARABLE && <Text style={styles.subtitle}>Tus mazos de estudio</Text>}
+            </View>
           </View>
+          {!IS_WEARABLE && (
+            <TouchableOpacity style={styles.importBtn} onPress={handleImport}>
+              <Ionicons name="download-outline" size={22} color={COLORS.textPrimary} />
+            </TouchableOpacity>
+          )}
         </View>
-        <TouchableOpacity style={styles.importBtn} onPress={handleImport}>
-          <Ionicons name="download-outline" size={22} color={COLORS.textPrimary} />
+
+        {IS_WEARABLE ? (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.wStatsRow}
+            contentContainerStyle={styles.wStatsContent}
+          >
+            <View style={styles.wStat}>
+              <Ionicons name="flame" size={16} color={COLORS.warning} />
+              <Text style={styles.wStatValue}>{streak}</Text>
+              <Text style={styles.wStatLabel}>días</Text>
+            </View>
+            <View style={styles.wStat}>
+              <Ionicons name="checkmark-done" size={16} color={COLORS.accent} />
+              <Text style={styles.wStatValue}>{wordsReviewed}</Text>
+              <Text style={styles.wStatLabel}>hoy</Text>
+            </View>
+            <View style={styles.wStat}>
+              <Ionicons name="layers" size={16} color={COLORS.info} />
+              <Text style={styles.wStatValue}>{decks.length}</Text>
+              <Text style={styles.wStatLabel}>mazos</Text>
+            </View>
+            <View style={styles.wStatSeparator} />
+            <View style={styles.wStat}>
+              <Text style={styles.wStatLabel}>Meta</Text>
+              <Text style={styles.wStatValue}>{wordsReviewed}/{DAILY_GOAL}</Text>
+            </View>
+          </ScrollView>
+        ) : (
+          <View style={styles.quickStats}>
+            <View style={styles.quickStat}>
+              <Ionicons name="flame" size={20} color={COLORS.warning} />
+              <Text style={styles.qsValue}>{streak}</Text>
+              <Text style={styles.qsLabel}>días</Text>
+            </View>
+            <View style={styles.quickStat}>
+              <Ionicons name="checkmark-done" size={20} color={COLORS.accent} />
+              <Text style={styles.qsValue}>{wordsReviewed}</Text>
+              <Text style={styles.qsLabel}>hoy</Text>
+            </View>
+            <View style={styles.quickStat}>
+              <Ionicons name="layers" size={20} color={COLORS.info} />
+              <Text style={styles.qsValue}>{decks.length}</Text>
+              <Text style={styles.qsLabel}>mazos</Text>
+            </View>
+          </View>
+        )}
+
+        {decks.length === 0 ? (
+          <View style={styles.empty}>
+            <Ionicons name="folder-open-outline" size={IS_WEARABLE ? 36 : 56} color={COLORS.textSecondary} />
+            <Text style={styles.emptyTitle}>Sin mazos</Text>
+            <Text style={styles.emptySub}>Crea o importa un mazo para empezar</Text>
+          </View>
+        ) : (
+          <FlatList
+            data={decks}
+            keyExtractor={(item) => item.id}
+            contentContainerStyle={styles.list}
+            renderItem={renderDeckItem}
+            showsVerticalScrollIndicator={false}
+          />
+        )}
+
+        <TouchableOpacity style={styles.fab} onPress={onStartCreate} activeOpacity={0.8}>
+          <Ionicons name="add" size={IS_WEARABLE ? 22 : 28} color={COLORS.textPrimary} />
         </TouchableOpacity>
-      </View>
 
-      <View style={styles.quickStats}>
-        <View style={styles.quickStat}>
-          <Ionicons name="flame" size={20} color={COLORS.warning} />
-          <Text style={styles.qsValue}>{streak}</Text>
-          <Text style={styles.qsLabel}>días</Text>
-        </View>
-        <View style={styles.quickStat}>
-          <Ionicons name="checkmark-done" size={20} color={COLORS.accent} />
-          <Text style={styles.qsValue}>{totalWordsLearned}</Text>
-          <Text style={styles.qsLabel}>({wordsReviewed})</Text>
-        </View>
-        <View style={styles.quickStat}>
-          <Ionicons name="layers" size={20} color={COLORS.info} />
-          <Text style={styles.qsValue}>{decks.length}</Text>
-          <Text style={styles.qsLabel}>mazos</Text>
-        </View>
-        <View style={styles.quickStat}>
-          <Ionicons name="timer" size={20} color={COLORS.purple} />
-          <Text style={styles.qsValue}>{sessionsCompleted}</Text>
-          <Text style={styles.qsLabel}>sesiones</Text>
-        </View>
-      </View>
-
-      {decks.length === 0 ? (
-        <View style={styles.empty}>
-          <Ionicons name="folder-open-outline" size={56} color={COLORS.textSecondary} />
-          <Text style={styles.emptyTitle}>Sin mazos</Text>
-          <Text style={styles.emptySub}>Crea o importa un mazo para empezar</Text>
-        </View>
-      ) : (
-        <FlatList
-          data={decks}
-          keyExtractor={(item) => item.id}
-          contentContainerStyle={styles.list}
-          renderItem={renderDeckItem}
-          showsVerticalScrollIndicator={false}
+        <Toast
+          visible={toast.visible}
+          message={toast.message}
+          type={toast.type}
+          onHide={() => setToast({ ...toast, visible: false })}
         />
-      )}
-
-      <TouchableOpacity style={styles.fab} onPress={onStartCreate} activeOpacity={0.8}>
-        <Ionicons name="add" size={28} color={COLORS.textPrimary} />
-      </TouchableOpacity>
-
-      <Toast
-        visible={toast.visible}
-        message={toast.message}
-        type={toast.type}
-        onHide={() => setToast({ ...toast, visible: false })}
-      />
-    </View>
+      </View>
+    </WearableLayout>
   );
 }
 
@@ -352,12 +400,12 @@ const styles = StyleSheet.create({
   },
   fab: {
     position: 'absolute',
-    bottom: 16,
-    right: 20,
+    bottom: IS_WEARABLE ? 8 : 16,
+    right: IS_WEARABLE ? 12 : 20,
     backgroundColor: COLORS.accent,
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+    width: IS_WEARABLE ? 44 : 56,
+    height: IS_WEARABLE ? 44 : 56,
+    borderRadius: IS_WEARABLE ? 22 : 28,
     alignItems: 'center',
     justifyContent: 'center',
     elevation: 6,
@@ -365,5 +413,61 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
+  },
+  wStatsRow: {
+    marginHorizontal: SIZES.screenPadding,
+    marginBottom: 8,
+  },
+  wStatsContent: {
+    paddingRight: SIZES.screenPadding,
+  },
+  wStat: {
+    alignItems: 'center',
+    backgroundColor: COLORS.card,
+    borderRadius: SIZES.cardRadius,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    marginRight: 6,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    minWidth: 60,
+  },
+  wStatValue: {
+    color: COLORS.textPrimary,
+    fontSize: FONTS.heading,
+    fontWeight: 'bold',
+    marginTop: 2,
+  },
+  wStatLabel: {
+    color: COLORS.textSecondary,
+    fontSize: FONTS.small,
+    marginTop: 1,
+  },
+  wStatSeparator: {
+    width: 1,
+    backgroundColor: COLORS.border,
+    marginHorizontal: 4,
+    alignSelf: 'stretch',
+  },
+  wDeckInfo: {
+    flex: 1,
+    marginRight: 8,
+  },
+  wDeckHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 2,
+  },
+  wDeckName: {
+    color: COLORS.textPrimary,
+    fontSize: FONTS.body,
+    fontWeight: '600',
+    marginLeft: 6,
+    flex: 1,
+  },
+  wDeckMeta: {
+    color: COLORS.textSecondary,
+    fontSize: FONTS.small,
+    paddingLeft: 22,
   },
 });

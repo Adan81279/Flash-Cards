@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import WearableLayout from '../components/WearableLayout';
 import useHistory from '../hooks/useHistory';
 import useDecks from '../hooks/useDecks';
 import useStreak from '../hooks/useStreak';
 import { getProfile, saveProfile, getDailyProgress } from '../services/storageService';
+import { IS_WEARABLE } from '../utils/screen';
 import { COLORS, FONTS, SIZES } from '../constants/theme';
 
 export default function ProfileScreen() {
@@ -52,6 +54,66 @@ export default function ProfileScreen() {
     { icon: 'speedometer', color: COLORS.teal, value: accuracy + '%', label: 'Precisión global', suffix: '' },
     { icon: 'timer', color: COLORS.orange, value: sessionsCompleted, label: 'Sesiones completadas', suffix: '' },
   ];
+
+  if (IS_WEARABLE) {
+    return (
+      <WearableLayout>
+        <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+          <View style={styles.headerRow}>
+            <Ionicons name="person" size={18} color={COLORS.accent} />
+            <Text style={styles.title}>Perfil</Text>
+          </View>
+
+          <View style={styles.wProfileCard}>
+            <Ionicons name="person-circle" size={48} color={COLORS.accent} />
+            <Text style={styles.wName}>{profile.name}</Text>
+            <Text style={styles.wDate}>
+              <Ionicons name="calendar" size={10} color={COLORS.textSecondary} />{' '}
+              {new Date(profile.createdAt).toLocaleDateString()}
+            </Text>
+          </View>
+
+          <View style={styles.wGrid}>
+            <View style={styles.wItem}>
+              <Ionicons name="flame" size={16} color={COLORS.warning} />
+              <Text style={styles.wVal}>{streak}d</Text>
+              <Text style={styles.wLbl}>racha</Text>
+            </View>
+            <View style={styles.wItem}>
+              <Ionicons name="checkmark-done" size={16} color={COLORS.accent} />
+              <Text style={styles.wVal}>{totalWordsLearned}</Text>
+              <Text style={styles.wLbl}>repasos</Text>
+            </View>
+            <View style={styles.wItem}>
+              <Ionicons name="speedometer" size={16} color={COLORS.purple} />
+              <Text style={styles.wVal}>{accuracy}%</Text>
+              <Text style={styles.wLbl}>precisión</Text>
+            </View>
+            <View style={styles.wItem}>
+              <Ionicons name="timer" size={16} color={COLORS.orange} />
+              <Text style={styles.wVal}>{sessionsCompleted}</Text>
+              <Text style={styles.wLbl}>sesiones</Text>
+            </View>
+          </View>
+
+          <View style={styles.wInfoCard}>
+            <View style={styles.wInfoRow}>
+              <Text style={styles.wInfoLbl}>Mazos</Text>
+              <Text style={styles.wInfoVal}>{decks.length}</Text>
+            </View>
+            <View style={styles.wInfoRow}>
+              <Text style={styles.wInfoLbl}>Palabras</Text>
+              <Text style={styles.wInfoVal}>{totalWords}</Text>
+            </View>
+            <View style={styles.wInfoRow}>
+              <Text style={styles.wInfoLbl}>Meta diaria</Text>
+              <Text style={styles.wInfoVal}>10</Text>
+            </View>
+          </View>
+        </ScrollView>
+      </WearableLayout>
+    );
+  }
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
@@ -270,6 +332,76 @@ const styles = StyleSheet.create({
   infoValue: {
     color: COLORS.textPrimary,
     fontSize: FONTS.body,
+    fontWeight: '500',
+  },
+  wProfileCard: {
+    backgroundColor: COLORS.card,
+    borderRadius: SIZES.cardRadius,
+    padding: 14,
+    alignItems: 'center',
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  wName: {
+    color: COLORS.textPrimary,
+    fontSize: FONTS.heading,
+    fontWeight: 'bold',
+    marginTop: 6,
+  },
+  wDate: {
+    color: COLORS.textSecondary,
+    fontSize: FONTS.small,
+    marginTop: 4,
+  },
+  wGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+  },
+  wItem: {
+    width: '48%',
+    backgroundColor: COLORS.card,
+    borderRadius: SIZES.cardRadius,
+    padding: 10,
+    alignItems: 'center',
+    marginBottom: 6,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  wVal: {
+    color: COLORS.textPrimary,
+    fontSize: FONTS.heading,
+    fontWeight: 'bold',
+    marginTop: 4,
+  },
+  wLbl: {
+    color: COLORS.textSecondary,
+    fontSize: FONTS.small,
+    marginTop: 1,
+  },
+  wInfoCard: {
+    backgroundColor: COLORS.card,
+    borderRadius: SIZES.cardRadius,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  wInfoRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 6,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
+  },
+  wInfoLbl: {
+    color: COLORS.textSecondary,
+    fontSize: FONTS.caption,
+  },
+  wInfoVal: {
+    color: COLORS.textPrimary,
+    fontSize: FONTS.caption,
     fontWeight: '500',
   },
 });

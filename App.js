@@ -130,6 +130,8 @@ export default function App() {
     }
   };
 
+  const showTabBar = screen !== 'study' && screen !== 'create-deck';
+
   return (
     <ErrorBoundary>
       <SafeAreaView style={styles.root}>
@@ -137,7 +139,7 @@ export default function App() {
         <View style={styles.content}>
           {renderScreen()}
         </View>
-        <BottomTabNav activeScreen={screen} onNavigate={handleTabNav} />
+        {showTabBar && <BottomTabNav activeScreen={screen} onNavigate={handleTabNav} />}
       </SafeAreaView>
     </ErrorBoundary>
   );

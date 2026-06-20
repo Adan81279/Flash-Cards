@@ -1,3 +1,8 @@
+import { Dimensions } from 'react-native';
+
+const { width } = Dimensions.get('window');
+const IS_WEARABLE = width < 320;
+
 export const COLORS = {
   background: '#0D0D0D',
   surface: '#1A1A1A',
@@ -22,26 +27,26 @@ export const COLORS = {
 };
 
 export const SIZES = {
-  screenPadding: 20,
-  buttonHeight: 52,
-  buttonRadius: 26,
-  iconSize: 24,
-  iconSizeSmall: 18,
-  iconSizeLarge: 32,
-  progressRingSize: 110,
-  progressRingStroke: 8,
-  tabHeight: 60,
-  cardRadius: 16,
-  borderRadius: 12,
-  inputRadius: 10,
+  screenPadding: IS_WEARABLE ? 12 : 20,
+  buttonHeight: IS_WEARABLE ? 44 : 52,
+  buttonRadius: IS_WEARABLE ? 22 : 26,
+  iconSize: IS_WEARABLE ? 20 : 24,
+  iconSizeSmall: IS_WEARABLE ? 16 : 18,
+  iconSizeLarge: IS_WEARABLE ? 26 : 32,
+  progressRingSize: IS_WEARABLE ? 80 : 110,
+  progressRingStroke: IS_WEARABLE ? 6 : 8,
+  tabHeight: IS_WEARABLE ? 50 : 60,
+  cardRadius: IS_WEARABLE ? 12 : 16,
+  borderRadius: IS_WEARABLE ? 10 : 12,
+  inputRadius: IS_WEARABLE ? 8 : 10,
 };
 
 export const FONTS = {
-  title: 26,
-  heading: 20,
-  body: 16,
-  caption: 13,
-  small: 11,
+  title: IS_WEARABLE ? 20 : 26,
+  heading: IS_WEARABLE ? 16 : 20,
+  body: IS_WEARABLE ? 14 : 16,
+  caption: IS_WEARABLE ? 11 : 13,
+  small: IS_WEARABLE ? 10 : 11,
 };
 
 export const DAILY_GOAL = 10;
