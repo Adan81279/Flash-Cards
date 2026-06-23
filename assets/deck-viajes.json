@@ -1,0 +1,107 @@
+{
+  "name": "Inglés para Viajes",
+  "description": "Vocabulario esencial para viajar al extranjero — 20 palabras con frases de ejemplo",
+  "exportedAt": "2026-06-20T12:00:00.000Z",
+  "words": [
+    {
+      "palabra": "itinerary",
+      "fonetica": "/aɪˈtɪnərəri/",
+      "traduccion": "itinerario · Let's check the itinerary before booking our flights"
+    },
+    {
+      "palabra": "accommodation",
+      "fonetica": "/əˌkɒməˈdeɪʃn/",
+      "traduccion": "alojamiento · We found affordable accommodation near the city center"
+    },
+    {
+      "palabra": "departure",
+      "fonetica": "/dɪˈpɑːtʃər/",
+      "traduccion": "salida · The departure gate changed ten minutes before boarding"
+    },
+    {
+      "palabra": "customs",
+      "fonetica": "/ˈkʌstəmz/",
+      "traduccion": "aduana · You must declare any expensive items at customs"
+    },
+    {
+      "palabra": "luggage",
+      "fonetica": "/ˈlʌɡɪdʒ/",
+      "traduccion": "equipaje · My luggage was lost during the connecting flight"
+    },
+    {
+      "palabra": "boarding pass",
+      "fonetica": "/ˈbɔːrdɪŋ pæs/",
+      "traduccion": "tarjeta de embarque · Please show your boarding pass at the gate"
+    },
+    {
+      "palabra": "currency",
+      "fonetica": "/ˈkʌrənsi/",
+      "traduccion": "divisa / moneda · You can exchange currency at the airport bank"
+    },
+    {
+      "palabra": "destination",
+      "fonetica": "/ˌdestɪˈneɪʃn/",
+      "traduccion": "destino · Our destination is a small island in the Caribbean"
+    },
+    {
+      "palabra": "delayed",
+      "fonetica": "/dɪˈleɪd/",
+      "traduccion": "retrasado · The flight was delayed due to bad weather"
+    },
+    {
+      "palabra": "reservation",
+      "fonetica": "/ˌrezərˈveɪʃn/",
+      "traduccion": "reservación · I have a reservation under the name Johnson"
+    },
+    {
+      "palabra": "souvenir",
+      "fonetica": "/ˌsuːvəˈnɪər/",
+      "traduccion": "recuerdo · I bought a souvenir magnet for my collection"
+    },
+    {
+      "palabra": "layover",
+      "fonetica": "/ˈleɪoʊvər/",
+      "traduccion": "escala · We had a six-hour layover in Madrid"
+    },
+    {
+      "palabra": "passport",
+      "fonetica": "/ˈpɑːspɔːrt/",
+      "traduccion": "pasaporte · Make sure your passport is valid for at least six months"
+    },
+    {
+      "palabra": "sightseeing",
+      "fonetica": "/ˈsaɪtsiːɪŋ/",
+      "traduccion": "turismo / visitas · We spent the whole day sightseeing around the old town"
+    },
+    {
+      "palabra": "check-in",
+      "fonetica": "/ˈtʃek ɪn/",
+      "traduccion": "registro · Online check-in opens 24 hours before your flight"
+    },
+    {
+      "palabra": "embassy",
+      "fonetica": "/ˈembəsi/",
+      "traduccion": "embajada · Contact the embassy if you lose your passport abroad"
+    },
+    {
+      "palabra": "guidebook",
+      "fonetica": "/ˈɡaɪdbʊk/",
+      "traduccion": "guía turística · The guidebook recommended a hidden beach nearby"
+    },
+    {
+      "palabra": "round trip",
+      "fonetica": "/ˈraʊnd trɪp/",
+      "traduccion": "ida y vuelta · A round trip ticket is cheaper than two one-ways"
+    },
+    {
+      "palabra": "terminal",
+      "fonetica": "/ˈtɜːrmɪnl/",
+      "traduccion": "terminal · International flights depart from terminal three"
+    },
+    {
+      "palabra": "vaccination",
+      "fonetica": "/ˌvæksɪˈneɪʃn/",
+      "traduccion": "vacunación · Some countries require proof of vaccination to enter"
+    }
+  ]
+}

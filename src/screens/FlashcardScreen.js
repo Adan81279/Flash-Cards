@@ -7,29 +7,44 @@ import WearableLayout from '../components/WearableLayout';
 import { IS_WEARABLE } from '../utils/screen';
 import { COLORS, FONTS, SIZES, DAILY_GOAL } from '../constants/theme';
 
-export default function FlashcardScreen({ session, onGoBack, deckName }) {
+export default function FlashcardScreen({ session, onGoBack, deckName, onRetry, deckRounds, maxRounds }) {
   const {
     currentWord, revealed, isSessionComplete, goalReached,
     remainingCount, wordsReviewed, correctCount, incorrectCount,
-    totalDue, handleReveal, handleAnswer,
+    totalDue, totalVocabulary, handleReveal, handleAnswer,
   } = session;
   const [toast, setToast] = useState({ visible: false, message: '', type: 'info' });
   const [speaking, setSpeaking] = useState(false);
   const scaleAnim = useRef(new Animated.Value(1)).current;
+  const ttsTimer = useRef(null);
 
   useEffect(() => {
     if (currentWord && !revealed) {
-      speakWord(currentWord.palabra);
+      ttsTimer.current = setTimeout(() => {
+        speakWord(currentWord.palabra);
+      }, 2000);
     }
+    return () => {
+      if (ttsTimer.current) clearTimeout(ttsTimer.current);
+    };
   }, [currentWord?.id]);
+
+  useEffect(() => {
+    if (revealed && currentWord) {
+      setTimeout(() => {
+        speakWord(currentWord.traduccion);
+      }, 300);
+    }
+  }, [revealed]);
 
   const speakWord = async (text) => {
     try {
       setSpeaking(true);
       const voices = await Speech.getAvailableVoicesAsync();
       const enVoice = voices.find((v) => v.language && v.language.startsWith('en'));
+      const isEnglish = /^[a-zA-Z\s\/\-']+$/.test(text);
       Speech.speak(text, {
-        language: 'en-US',
+        language: isEnglish ? 'en-US' : 'es-MX',
         rate: 0.8,
         voice: enVoice?.identifier || undefined,
         onDone: () => setSpeaking(false),
@@ -42,6 +57,7 @@ export default function FlashcardScreen({ session, onGoBack, deckName }) {
   };
 
   const stopSpeech = () => {
+    if (ttsTimer.current) clearTimeout(ttsTimer.current);
     Speech.stop();
     setSpeaking(false);
   };
@@ -64,6 +80,11 @@ export default function FlashcardScreen({ session, onGoBack, deckName }) {
 
   if (isSessionComplete) {
     const allDone = totalDue === 0 && wordsReviewed === 0;
+    const mastered = totalVocabulary - totalDue;
+    const roundsLeft = maxRounds ? maxRounds - (deckRounds || 0) : 1;
+    const canRepeat = roundsLeft > 0 && wordsReviewed > 0;
+    const canForceRepeat = roundsLeft <= 0 && wordsReviewed > 0;
+
     return (
       <WearableLayout>
         <View style={styles.container}>
@@ -74,12 +95,18 @@ export default function FlashcardScreen({ session, onGoBack, deckName }) {
             style={styles.completeIcon}
           />
           <Text style={styles.completeTitle}>
-            {allDone ? '¡Todo dominado!' : goalReached ? '¡Meta del día completada!' : 'Sesión terminada'}
+            {allDone
+              ? '¡Todo dominado!'
+              : goalReached
+                ? '¡Meta del día completada!'
+                : 'Ronda ' + (deckRounds || 1) + ' terminada'}
           </Text>
           <Text style={styles.completeSub}>
             {wordsReviewed > 0
               ? `Repasaste ${wordsReviewed} palabra${wordsReviewed !== 1 ? 's' : ''}`
-              : 'No hay palabras pendientes por repasar.'}
+              : allDone
+                ? `Las ${totalVocabulary} palabra${totalVocabulary !== 1 ? 's' : ''} están dominadas.`
+                : 'No hay palabras pendientes por repasar.'}
           </Text>
           {wordsReviewed > 0 && (
             <View style={styles.resultRow}>
@@ -99,15 +126,42 @@ export default function FlashcardScreen({ session, onGoBack, deckName }) {
               </View>
             </View>
           )}
+          {allDone && mastered > 0 && (
+            <Text style={styles.masteredInfo}>
+              {mastered} dominada{mastered !== 1 ? 's' : ''}
+            </Text>
+          )}
           {deckName && (
             <Text style={styles.deckNameLabel}>
               <Ionicons name="folder" size={IS_WEARABLE ? 12 : 14} color={COLORS.textSecondary} /> {deckName}
             </Text>
           )}
-          <TouchableOpacity style={styles.doneButton} onPress={onGoBack} activeOpacity={0.7}>
-            <Ionicons name="arrow-back" size={IS_WEARABLE ? 18 : 20} color={COLORS.textPrimary} style={styles.btnIcon} />
-            <Text style={styles.doneButtonText}>VOLVER</Text>
-          </TouchableOpacity>
+          <View style={styles.completeButtons}>
+            {canRepeat && onRetry && (
+              <TouchableOpacity style={styles.retryButton} onPress={() => onRetry('due')} activeOpacity={0.7}>
+                <Ionicons name="refresh" size={IS_WEARABLE ? 18 : 20} color={COLORS.accentLight} style={styles.btnIcon} />
+                <Text style={styles.retryButtonText}>
+                  RONDA {Math.min((deckRounds || 0) + 1, maxRounds || 3)}
+                </Text>
+              </TouchableOpacity>
+            )}
+            {canForceRepeat && onRetry && (
+              <TouchableOpacity style={styles.forceRetryButton} onPress={() => onRetry('due')} activeOpacity={0.7}>
+                <Ionicons name="refresh" size={IS_WEARABLE ? 18 : 20} color={COLORS.warning} style={styles.btnIcon} />
+                <Text style={styles.forceRetryText}>REPETIR</Text>
+              </TouchableOpacity>
+            )}
+            {!canRepeat && !canForceRepeat && allDone && (
+              <TouchableOpacity style={styles.retryButton} onPress={() => onRetry('all')} activeOpacity={0.7}>
+                <Ionicons name="refresh" size={IS_WEARABLE ? 18 : 20} color={COLORS.accentLight} style={styles.btnIcon} />
+                <Text style={styles.retryButtonText}>REPASAR TODO</Text>
+              </TouchableOpacity>
+            )}
+            <TouchableOpacity style={styles.doneButton} onPress={onGoBack} activeOpacity={0.7}>
+              <Ionicons name="arrow-back" size={IS_WEARABLE ? 18 : 20} color={COLORS.textPrimary} style={styles.btnIcon} />
+              <Text style={styles.doneButtonText}>VOLVER</Text>
+            </TouchableOpacity>
+          </View>
           <Toast visible={toast.visible} message={toast.message} type={toast.type}
             onHide={() => setToast({ ...toast, visible: false })} />
         </View>
@@ -394,6 +448,12 @@ const styles = StyleSheet.create({
     fontSize: FONTS.small,
     marginBottom: IS_WEARABLE ? 10 : 20,
   },
+  masteredInfo: {
+    color: COLORS.accent,
+    fontSize: FONTS.body,
+    fontWeight: '600',
+    marginBottom: 8,
+  },
   doneButton: {
     backgroundColor: COLORS.accent,
     paddingVertical: IS_WEARABLE ? 10 : 14,
@@ -408,6 +468,43 @@ const styles = StyleSheet.create({
   doneButtonText: {
     color: COLORS.textPrimary,
     fontSize: IS_WEARABLE ? FONTS.caption : FONTS.body,
+    fontWeight: 'bold',
+  },
+  completeButtons: {
+    flexDirection: 'row',
+    gap: IS_WEARABLE ? 6 : 10,
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+  },
+  retryButton: {
+    backgroundColor: COLORS.surface,
+    paddingVertical: IS_WEARABLE ? 10 : 14,
+    paddingHorizontal: IS_WEARABLE ? 16 : 24,
+    borderRadius: SIZES.buttonRadius,
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: COLORS.accent,
+  },
+  retryButtonText: {
+    color: COLORS.accentLight,
+    fontSize: IS_WEARABLE ? FONTS.small : FONTS.body,
+    fontWeight: 'bold',
+  },
+  forceRetryButton: {
+    backgroundColor: COLORS.surface,
+    paddingVertical: IS_WEARABLE ? 10 : 14,
+    paddingHorizontal: IS_WEARABLE ? 16 : 24,
+    borderRadius: SIZES.buttonRadius,
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: COLORS.warning,
+  },
+  forceRetryText: {
+    color: COLORS.warning,
+    fontSize: IS_WEARABLE ? FONTS.small : FONTS.body,
     fontWeight: 'bold',
   },
 });

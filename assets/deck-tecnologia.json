@@ -1,0 +1,107 @@
+{
+  "name": "Tecnología e Informática",
+  "description": "Vocabulario de tecnología para el mundo digital — 20 palabras con frases de ejemplo",
+  "exportedAt": "2026-06-20T12:00:00.000Z",
+  "words": [
+    {
+      "palabra": "algorithm",
+      "fonetica": "/ˈælɡərɪðəm/",
+      "traduccion": "algoritmo · The search engine uses a complex algorithm to rank results"
+    },
+    {
+      "palabra": "encryption",
+      "fonetica": "/ɪnˈkrɪpʃn/",
+      "traduccion": "cifrado · End-to-end encryption keeps your messages private"
+    },
+    {
+      "palabra": "bandwidth",
+      "fonetica": "/ˈbændwɪdθ/",
+      "traduccion": "ancho de banda · Streaming video requires a lot of bandwidth"
+    },
+    {
+      "palabra": "firewall",
+      "fonetica": "/ˈfaɪərwɔːl/",
+      "traduccion": "cortafuegos · The firewall blocked the suspicious incoming traffic"
+    },
+    {
+      "palabra": "database",
+      "fonetica": "/ˈdeɪtəbeɪs/",
+      "traduccion": "base de datos · All customer information is stored in a secure database"
+    },
+    {
+      "palabra": "protocol",
+      "fonetica": "/ˈproʊtəkɒl/",
+      "traduccion": "protocolo · The network protocol defines how data is transmitted"
+    },
+    {
+      "palabra": "debug",
+      "fonetica": "/diːˈbʌɡ/",
+      "traduccion": "depurar · Developers spend hours debugging code before a release"
+    },
+    {
+      "palabra": "authentication",
+      "fonetica": "/ɔːˌθentɪˈkeɪʃn/",
+      "traduccion": "autenticación · Two-factor authentication adds an extra layer of security"
+    },
+    {
+      "palabra": "cloud computing",
+      "fonetica": "/ˈklaʊd kəmˈpjuːtɪŋ/",
+      "traduccion": "computación en la nube · Cloud computing allows remote access to data from anywhere"
+    },
+    {
+      "palabra": "interface",
+      "fonetica": "/ˈɪntərfeɪs/",
+      "traduccion": "interfaz · The user interface should be intuitive and easy to navigate"
+    },
+    {
+      "palabra": "open source",
+      "fonetica": "/ˈoʊpən sɔːrs/",
+      "traduccion": "código abierto · Many developers contribute to open source projects voluntarily"
+    },
+    {
+      "palabra": "repository",
+      "fonetica": "/rɪˈpɒzɪtɔːri/",
+      "traduccion": "repositorio · The code is hosted in a public repository on GitHub"
+    },
+    {
+      "palabra": "scalability",
+      "fonetica": "/ˌskeɪləˈbɪləti/",
+      "traduccion": "escalabilidad · The architecture was designed with scalability in mind"
+    },
+    {
+      "palabra": "virtualization",
+      "fonetica": "/ˌvɜːrtʃuəlaɪˈzeɪʃn/",
+      "traduccion": "virtualización · Virtualization allows multiple operating systems on one server"
+    },
+    {
+      "palabra": "latency",
+      "fonetica": "/ˈleɪtənsi/",
+      "traduccion": "latencia · Low latency is critical for real-time online gaming"
+    },
+    {
+      "palabra": "middleware",
+      "fonetica": "/ˈmɪdlweər/",
+      "traduccion": "middleware · The middleware handles communication between the frontend and database"
+    },
+    {
+      "palabra": "payload",
+      "fonetica": "/ˈpeɪloʊd/",
+      "traduccion": "carga útil · The API request payload must be in JSON format"
+    },
+    {
+      "palabra": "framework",
+      "fonetica": "/ˈfreɪmwɜːrk/",
+      "traduccion": "marco de trabajo · React Native is a popular framework for mobile apps"
+    },
+    {
+      "palabra": "vulnerability",
+      "fonetica": "/ˌvʌlnərəˈbɪləti/",
+      "traduccion": "vulnerabilidad · The security team patched a critical vulnerability in the system"
+    },
+    {
+      "palabra": "deployment",
+      "fonetica": "/dɪˈplɔɪmənt/",
+      "traduccion": "despliegue · The deployment of the new version is scheduled for Friday night"
+    }
+  ]
+}

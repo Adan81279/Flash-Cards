@@ -147,3 +147,77 @@ export async function saveProfile(data) {
     throw new Error('No se pudo guardar el perfil.');
   }
 }
+
+const DECK_ROUNDS_KEY = 'LingoWatch_deckRounds';
+const MAX_ROUNDS_PER_DAY = 3;
+
+export async function getDeckRounds(deckId) {
+  try {
+    const raw = await SecureStore.getItemAsync(DECK_ROUNDS_KEY);
+    if (raw === null) return 0;
+    const data = JSON.parse(raw);
+    const entry = data[todayKey() + '_' + deckId];
+    return entry || 0;
+  } catch {
+    return 0;
+  }
+}
+
+export async function incrementDeckRounds(deckId) {
+  try {
+    const raw = await SecureStore.getItemAsync(DECK_ROUNDS_KEY);
+    const data = raw ? JSON.parse(raw) : {};
+    const key = todayKey() + '_' + deckId;
+    data[key] = (data[key] || 0) + 1;
+    await SecureStore.setItemAsync(DECK_ROUNDS_KEY, JSON.stringify(data));
+    return data[key];
+  } catch (error) {
+    console.warn('[storageService] Error al incrementar rondas:', error);
+    return 0;
+  }
+}
+
+export async function getMaxRounds() {
+  return MAX_ROUNDS_PER_DAY;
+}
+
+const STUDY_SESSION_PREFIX = 'LingoWatch_studySession_';
+
+export async function saveStudySession(deckId, sessionState) {
+  try {
+    const key = STUDY_SESSION_PREFIX + deckId;
+    const payload = {
+      ...sessionState,
+      savedAt: new Date().toISOString(),
+      date: todayKey(),
+    };
+    await SecureStore.setItemAsync(key, JSON.stringify(payload));
+  } catch (error) {
+    console.warn('[storageService] Error al guardar sesión:', error);
+  }
+}
+
+export async function getStudySession(deckId) {
+  try {
+    const key = STUDY_SESSION_PREFIX + deckId;
+    const raw = await SecureStore.getItemAsync(key);
+    if (raw === null) return null;
+    const data = JSON.parse(raw);
+    if (data.date !== todayKey()) {
+      await SecureStore.deleteItemAsync(key);
+      return null;
+    }
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+export async function clearStudySession(deckId) {
+  try {
+    const key = STUDY_SESSION_PREFIX + deckId;
+    await SecureStore.deleteItemAsync(key);
+  } catch (error) {
+    console.warn('[storageService] Error al limpiar sesión:', error);
+  }
+}

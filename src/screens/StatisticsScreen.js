@@ -46,6 +46,96 @@ function getDeckBreakdown(decks, history) {
   });
 }
 
+function getCardsPerDeckData(decks) {
+  return decks.map((deck) => ({
+    label: deck.name.length > 10 ? deck.name.substring(0, 10) + '...' : deck.name,
+    value: deck.words.length,
+    fullName: deck.name,
+  }));
+}
+
+function getStudyDaysFromHistory(history) {
+  const days = {};
+  history.forEach((s) => {
+    if (s.date) {
+      const dayKey = s.date.split('T')[0];
+      days[dayKey] = (days[dayKey] || 0) + (s.wordsReviewed || 0);
+    }
+  });
+  return days;
+}
+
+function getLast28Days(studyDays) {
+  const result = [];
+  const today = new Date();
+  const dayNames = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
+  for (let i = 27; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const dateStr = d.toISOString().split('T')[0];
+    const count = studyDays[dateStr] || 0;
+    result.push({
+      dateStr,
+      dayName: dayNames[d.getDay()],
+      count,
+      dayNum: d.getDate(),
+      isToday: i === 0,
+    });
+  }
+  return result;
+}
+
+function CalendarHeatmap({ data }) {
+  const weeks = [];
+  for (let w = 0; w < 4; w++) {
+    weeks.push(data.slice(w * 7, w * 7 + 7));
+  }
+
+  const getColor = (count, isToday) => {
+    if (isToday && count === 0) return COLORS.surfaceLight;
+    if (count === 0) return COLORS.surface;
+    if (count <= 3) return COLORS.info + '60';
+    if (count <= 10) return COLORS.info + 'AA';
+    return COLORS.info;
+  };
+
+  return (
+    <View>
+      <View style={styles.calendarHeader}>
+        {['D', 'L', 'M', 'M', 'J', 'V', 'S'].map((d, i) => (
+          <Text key={i} style={styles.calDayLabel}>{d}</Text>
+        ))}
+      </View>
+      {weeks.map((week, wi) => (
+        <View key={wi} style={styles.calWeek}>
+          {week.map((day, di) => (
+            <View
+              key={di}
+              style={[
+                styles.calDay,
+                { backgroundColor: getColor(day.count, day.isToday) },
+                day.isToday && styles.calDayToday,
+              ]}
+            >
+              <Text style={[styles.calDayNum, day.isToday && styles.calDayNumToday]}>
+                {day.dayNum}
+              </Text>
+            </View>
+          ))}
+        </View>
+      ))}
+      <View style={styles.calLegend}>
+        <Text style={styles.calLegendText}>Menos</Text>
+        <View style={[styles.calLegendBox, { backgroundColor: COLORS.surface }]} />
+        <View style={[styles.calLegendBox, { backgroundColor: COLORS.info + '60' }]} />
+        <View style={[styles.calLegendBox, { backgroundColor: COLORS.info + 'AA' }]} />
+        <View style={[styles.calLegendBox, { backgroundColor: COLORS.info }]} />
+        <Text style={styles.calLegendText}>Más</Text>
+      </View>
+    </View>
+  );
+}
+
 export default function StatisticsScreen() {
   const { decks, loading: decksLoading } = useDecks();
   const {
@@ -138,6 +228,9 @@ export default function StatisticsScreen() {
   const wordsPerDayData = getWordsPerDayFromHistory(history);
   const srPredictions = predictDueByDay(allWords, 7);
   const deckBreakdown = getDeckBreakdown(decks, history);
+  const cardsPerDeckData = getCardsPerDeckData(decks);
+  const studyDays = getStudyDaysFromHistory(history);
+  const last28Days = getLast28Days(studyDays);
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
@@ -208,6 +301,24 @@ export default function StatisticsScreen() {
             </Text>
           </View>
         </View>
+      </View>
+
+      {cardsPerDeckData.length > 0 && (
+        <View style={styles.chartBlock}>
+          <View style={styles.chartHeader}>
+            <Ionicons name="layers" size={20} color={COLORS.teal} />
+            <Text style={styles.chartTitle}>Tarjetas por mazo</Text>
+          </View>
+          <BarChart data={cardsPerDeckData} color={COLORS.teal} height={120} barWidth={20} />
+        </View>
+      )}
+
+      <View style={styles.chartBlock}>
+        <View style={styles.chartHeader}>
+          <Ionicons name="calendar" size={20} color={COLORS.info} />
+          <Text style={styles.chartTitle}>Calendario de estudio (28 días)</Text>
+        </View>
+        <CalendarHeatmap data={last28Days} />
       </View>
 
       {deckBreakdown.length > 0 && (
@@ -423,5 +534,58 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
     fontSize: FONTS.caption,
     marginTop: 2,
+  },
+  calendarHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginBottom: 6,
+  },
+  calDayLabel: {
+    color: COLORS.textSecondary,
+    fontSize: FONTS.small,
+    fontWeight: '600',
+    width: 30,
+    textAlign: 'center',
+  },
+  calWeek: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginBottom: 4,
+  },
+  calDay: {
+    width: 30,
+    height: 30,
+    borderRadius: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  calDayToday: {
+    borderWidth: 1.5,
+    borderColor: COLORS.accent,
+  },
+  calDayNum: {
+    color: COLORS.textPrimary,
+    fontSize: FONTS.small,
+    fontWeight: '500',
+  },
+  calDayNumToday: {
+    color: COLORS.accent,
+    fontWeight: 'bold',
+  },
+  calLegend: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 8,
+    gap: 4,
+  },
+  calLegendText: {
+    color: COLORS.textSecondary,
+    fontSize: FONTS.small,
+  },
+  calLegendBox: {
+    width: 14,
+    height: 14,
+    borderRadius: 3,
   },
 });

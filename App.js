@@ -1,5 +1,5 @@
-import React, { useState, useCallback, useRef, useMemo } from 'react';
-import { View, StyleSheet } from 'react-native';
+import React, { useState, useCallback, useRef, useMemo, useEffect } from 'react';
+import { View, StyleSheet, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import ErrorBoundary from './src/components/ErrorBoundary';
@@ -15,12 +15,15 @@ import useStudySession from './src/hooks/useStudySession';
 import useStreak from './src/hooks/useStreak';
 import useHistory from './src/hooks/useHistory';
 import { calculateNewLevel } from './src/services/ankiService';
-import { incrementDailyProgress } from './src/services/storageService';
+import { incrementDailyProgress, saveStudySession, getStudySession, clearStudySession, getDeckRounds, incrementDeckRounds, getMaxRounds } from './src/services/storageService';
 import { COLORS } from './src/constants/theme';
 
 export default function App() {
   const [screen, setScreen] = useState('deck-list');
   const [activeDeckId, setActiveDeckId] = useState(null);
+  const [savedSession, setSavedSession] = useState(null);
+  const [deckRounds, setDeckRounds] = useState(0);
+  const [maxRounds, setMaxRounds] = useState(3);
 
   const { decks, loading: decksLoading, addDeck, removeDeck, getDeckById, updateDeckWords, reloadDecks } = useDecks();
   const { refreshStreak } = useStreak();
@@ -34,6 +37,15 @@ export default function App() {
     [activeDeck]
   );
 
+  const persistSessionProgress = useCallback(async () => {
+    if (sessionRef.current && activeDeck) {
+      const state = sessionRef.current.getSessionState();
+      if (state.wordsReviewed > 0) {
+        await saveStudySession(activeDeck.id, state);
+      }
+    }
+  }, [activeDeck]);
+
   const handleWordReviewed = useCallback(async (wordId, result) => {
     if (!activeDeck) return;
     const updatedWords = activeDeck.words.map((w) => {
@@ -44,10 +56,20 @@ export default function App() {
     await updateDeckWords(activeDeck.id, updatedWords);
     await incrementDailyProgress();
     await refreshStreak();
-  }, [activeDeck, updateDeckWords, refreshStreak]);
+    await persistSessionProgress();
+  }, [activeDeck, updateDeckWords, refreshStreak, persistSessionProgress]);
 
-  const session = useStudySession(activeVocabulary, handleWordReviewed);
+  const [sessionKey, setSessionKey] = useState(0);
+
+  const session = useStudySession(activeVocabulary, handleWordReviewed, savedSession);
   sessionRef.current = session;
+
+  useEffect(() => {
+    if (session.isSessionComplete && session.wordsReviewed > 0 && activeDeck) {
+      clearStudySession(activeDeck.id);
+      incrementDeckRounds(activeDeck.id).then((r) => setDeckRounds(r));
+    }
+  }, [session.isSessionComplete, session.wordsReviewed, activeDeck]);
 
   const saveCurrentSession = useCallback(async () => {
     if (sessionRef.current && activeDeck) {
@@ -65,16 +87,30 @@ export default function App() {
     }
   }, [saveSession, activeDeck]);
 
-  const handleStartStudy = useCallback((deckId) => {
+  const handleStartStudy = useCallback(async (deckId) => {
     setActiveDeckId(deckId);
+    setSavedSession(null);
+    const [existing, rounds, maxR] = await Promise.all([
+      getStudySession(deckId),
+      getDeckRounds(deckId),
+      getMaxRounds(),
+    ]);
+    setDeckRounds(rounds);
+    setMaxRounds(maxR);
+    if (existing && existing.wordsReviewed > 0) {
+      setSavedSession(existing);
+    }
+    setSessionKey((k) => k + 1);
     setScreen('study');
   }, []);
 
   const handleGoBack = useCallback(async () => {
+    await persistSessionProgress();
     await saveCurrentSession();
     setScreen('deck-list');
     setActiveDeckId(null);
-  }, [saveCurrentSession]);
+    setSavedSession(null);
+  }, [persistSessionProgress, saveCurrentSession]);
 
   const handleCreateDeck = useCallback(() => {
     setScreen('create-deck');
@@ -87,20 +123,38 @@ export default function App() {
 
   const handleTabNav = useCallback(async (tabKey) => {
     if (screen === 'study') {
+      await persistSessionProgress();
       await saveCurrentSession();
       setActiveDeckId(null);
+      setSavedSession(null);
     }
     setScreen(tabKey);
-  }, [screen, saveCurrentSession]);
+  }, [screen, persistSessionProgress, saveCurrentSession]);
+
+  const handleRetry = useCallback(async (mode = 'due') => {
+    if (activeDeck) {
+      await clearStudySession(activeDeck.id);
+      if (mode === 'due') {
+        const r = await incrementDeckRounds(activeDeck.id);
+        setDeckRounds(r);
+      }
+    }
+    setSessionKey((k) => k + 1);
+    session.reviewAllSession();
+  }, [activeDeck, session]);
 
   const renderScreen = () => {
     switch (screen) {
       case 'study':
         return (
           <FlashcardScreen
+            key={sessionKey}
             session={session}
             onGoBack={handleGoBack}
+            onRetry={handleRetry}
             deckName={activeDeck?.name || ''}
+            deckRounds={deckRounds}
+            maxRounds={maxRounds}
           />
         );
       case 'create-deck':
